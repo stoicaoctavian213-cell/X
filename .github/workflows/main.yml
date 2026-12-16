@@ -26,17 +26,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
       # В проекте нет gradlew, поэтому ставим Gradle той же версии, что в gradle-wrapper.properties (8.2)
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.2"
 
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+      # Android SDK уже установлен на раннере (ANDROID_HOME). Принимаем лицензии и докачиваем нужное
+      - name: Android SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build debug APK
         working-directory: ${{ env.PROJECT_DIR }}
